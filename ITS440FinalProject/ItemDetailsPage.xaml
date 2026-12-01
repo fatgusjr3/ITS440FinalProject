@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ITS440FinalProject.ItemDetailsPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource BackgroundColor}">
+
+    <Grid RowDefinitions="Auto,3,*">
+
+        <!-- Navigation -->
+
+        <Grid Grid.Row="0"
+              BackgroundColor="#0B0B0B"
+              Padding="20,15"
+              ColumnDefinitions="Auto,*">
+
+            <Button
+                Text="← BACK"
+                Clicked="OnBackClicked"
+                BackgroundColor="#251010"
+                TextColor="White"
+                FontSize="12"/>
+
+            <Label
+                Grid.Column="1"
+                Text="ITEM DETAILS"
+                TextColor="#EF4444"
+                FontSize="18"
+                FontAttributes="Bold"
+                VerticalOptions="Center"
+                HorizontalTextAlignment="End"/>
+
+        </Grid>
+
+        <BoxView
+            Grid.Row="1"
+            Color="#C62828"
+            Shadow="{Shadow Brush=#FF0000, Radius=12, Opacity=0.7, Offset='0,3'}"/>
+
+        <ScrollView Grid.Row="2">
+
+            <VerticalStackLayout
+                x:Name="DetailsContent"
+                Padding="25"
+                Spacing="18">
+
+                <Border
+                    BackgroundColor="#151515"
+                    Stroke="#552020"
+                    StrokeShape="RoundRectangle 12"
+                    Shadow="{Shadow Brush=#CC2222, Radius=12, Opacity=0.25, Offset='0,4'}">
+
+                    <Image
+                        x:Name="ItemImage"
+                        HeightRequest="280"
+                        Aspect="AspectFit"/>
+
+                </Border>
+
+                <Label
+                    x:Name="ItemCategory"
+                    FontSize="14"
+                    TextColor="#FF5555"/>
+
+                <Label
+                    x:Name="ItemName"
+                    FontSize="32"
+                    FontAttributes="Bold"
+                    TextColor="White"/>
+
+                <Label
+                    x:Name="ItemDescription"
+                    FontSize="15"
+                    TextColor="#AAAAAA"/>
+
+                <Label
+                    Text="Price"
+                    FontSize="14"
+                    TextColor="#AAAAAA"/>
+
+                <Label
+                    x:Name="ItemPrice"
+                    FontSize="30"
+                    FontAttributes="Bold"
+                    TextColor="#FF5555"/>
+
+                <BoxView
+                    HeightRequest="1"
+                    Color="#444444"/>
+
+                <Grid ColumnDefinitions="*,Auto">
+
+                    <Label
+                        Text="Available Quantity"
+                        FontSize="16"
+                        TextColor="White"
+                        VerticalOptions="Center"/>
+
+                    <Label
+                        x:Name="ItemQuantity"
+                        Grid.Column="1"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        TextColor="#FF5555"/>
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

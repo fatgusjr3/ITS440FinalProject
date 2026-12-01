@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ITS440FinalProject.MainPage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource BackgroundColor}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+
+            <Grid Padding="25"
+                  RowDefinitions="Auto,Auto,Auto"
+                  VerticalOptions="Center">
+
+                <!-- Login Picture -->
+
+                <Border Grid.Row="0"
+                        HeightRequest="230"
+                        Stroke="{StaticResource DarkRed}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 15"
+                        Shadow="{Shadow Brush=#C62828, Radius=15, Opacity=0.3, Offset='0,5'}">
+
+                    <Grid>
+
+                        <Image Source="login.jpg"
+                               Aspect="AspectFill" />
+
+                        <BoxView
+                            BackgroundColor="#99000000" />
+
+                        <VerticalStackLayout
+                            VerticalOptions="Center"
+                            HorizontalOptions="Center">
+
+                            <Label
+                                Text="MY INVENTORY"
+                                FontSize="30"
+                                FontAttributes="Bold"
+                                TextColor="White"
+                                HorizontalTextAlignment="Center"/>
+
+                            <Label
+                                Text="MANAGE. TRACK. ORGANIZE."
+                                FontSize="13"
+                                TextColor="#FF5555"
+                                HorizontalTextAlignment="Center"/>
+
+                        </VerticalStackLayout>
+
+                    </Grid>
+                </Border>
+
+                <!-- Login Form -->
+
+                <VerticalStackLayout
+                    Grid.Row="1"
+                    Spacing="15"
+                    Margin="0,35,0,0">
+
+                    <Label
+                        Text="Welcome Back"
+                        FontSize="30"
+                        FontAttributes="Bold"
+                        TextColor="White"/>
+
+                    <Label
+                        Text="Sign in to access your inventory."
+                        TextColor="{StaticResource MutedText}"/>
+
+                    <Label
+                        Text="Username"
+                        TextColor="White"/>
+
+                    <Border
+                        BackgroundColor="{StaticResource SecondaryColor}"
+                        Stroke="#444444"
+                        StrokeShape="RoundRectangle 8">
+
+                        <Entry
+                            x:Name="UsernameEntry"
+                            Placeholder="Enter username"
+                            TextColor="White"
+                            PlaceholderColor="#888888"
+                            BackgroundColor="Transparent"/>
+                    </Border>
+
+                    <Label
+                        Text="Password"
+                        TextColor="White"/>
+
+                    <Border
+                        BackgroundColor="{StaticResource SecondaryColor}"
+                        Stroke="#444444"
+                        StrokeShape="RoundRectangle 8">
+
+                        <Entry
+                            x:Name="PasswordEntry"
+                            Placeholder="Enter password"
+                            IsPassword="True"
+                            TextColor="White"
+                            PlaceholderColor="#888888"
+                            BackgroundColor="Transparent"/>
+                    </Border>
+
+                    <Label
+                        x:Name="ErrorLabel"
+                        Text=""
+                        TextColor="#FF5555"/>
+
+                    <Button
+                        Text="SIGN IN"
+                        Clicked="OnLoginClicked"
+                        BackgroundColor="{StaticResource PrimaryRed}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="52"/>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+    </Grid>
+</ContentPage>
+

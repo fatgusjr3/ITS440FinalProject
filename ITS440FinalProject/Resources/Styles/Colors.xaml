@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="BackgroundColor">#080808</Color>
+    <Color x:Key="CardColor">#151515</Color>
+    <Color x:Key="SecondaryColor">#202020</Color>
+
+    <Color x:Key="PrimaryRed">#C62828</Color>
+    <Color x:Key="BrightRed">#EF4444</Color>
+    <Color x:Key="DarkRed">#421010</Color>
+
+    <Color x:Key="TextColor">#FFFFFF</Color>
+    <Color x:Key="MutedText">#999999</Color>
+
+</ResourceDictionary>
