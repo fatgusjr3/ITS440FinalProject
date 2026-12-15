@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ITS440FinalProject.MyOrdersPage"
+    Title="My Orders"
+    BackgroundColor="#080808">
+
+    <Grid Padding="20" RowDefinitions="Auto,*">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="5">
+            <Label
+                Text="MY ORDERS"
+                FontSize="13"
+                TextColor="#EF4444"
+                FontAttributes="Bold"/>
+
+            <Label
+                Text="Order History"
+                FontSize="28"
+                TextColor="White"
+                FontAttributes="Bold"/>
+
+            <Label
+                Text="View your previous purchases and delivery information."
+                FontSize="13"
+                TextColor="#AAAAAA"/>
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="1" Margin="0,20,0,0">
+
+            <CollectionView
+                x:Name="OrdersCollection"
+                SelectionMode="None">
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            BackgroundColor="#151515"
+                            Stroke="#333333"
+                            StrokeThickness="1"
+                            Padding="16"
+                            Margin="0,0,0,15">
+
+                            <VerticalStackLayout Spacing="9">
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label
+                                        Text="{Binding OrderID, StringFormat='Order #{0}'}"
+                                        TextColor="White"
+                                        FontSize="18"
+                                        FontAttributes="Bold"/>
+
+                                    <Label
+                                        Grid.Column="1"
+                                        Text="{Binding Status}"
+                                        TextColor="#EF4444"
+                                        FontAttributes="Bold"/>
+                                </Grid>
+
+                                <Label
+                                    Text="{Binding OrderDate, StringFormat='Placed: {0:g}'}"
+                                    TextColor="#AAAAAA"
+                                    FontSize="12"/>
+
+                                <BoxView
+                                    HeightRequest="1"
+                                    Color="#333333"/>
+
+                                <Label
+                                    Text="ITEMS"
+                                    TextColor="#EF4444"
+                                    FontAttributes="Bold"
+                                    FontSize="12"/>
+
+                                <Label
+                                    Text="{Binding ItemsSummary}"
+                                    TextColor="White"
+                                    FontSize="13"/>
+
+                                <Label
+                                    Text="{Binding DeliveryAddress}"
+                                    TextColor="#BBBBBB"
+                                    FontSize="13"/>
+
+                                <Label
+                                    Text="{Binding DeliveryEstimate, StringFormat='Estimated Delivery: {0}'}"
+                                    TextColor="#BBBBBB"
+                                    FontSize="13"/>
+
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label
+                                        Text="ORDER TOTAL"
+                                        TextColor="#AAAAAA"
+                                        FontAttributes="Bold"
+                                        VerticalOptions="Center"/>
+
+                                    <Label
+                                        Grid.Column="1"
+                                        Text="{Binding Total, StringFormat='{0:C}'}"
+                                        TextColor="White"
+                                        FontSize="19"
+                                        FontAttributes="Bold"/>
+                                </Grid>
+
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label
+                x:Name="EmptyOrdersLabel"
+                Text="You haven't placed any orders yet."
+                TextColor="#AAAAAA"
+                FontSize="16"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="False"/>
+
+        </Grid>
+    </Grid>
+</ContentPage>

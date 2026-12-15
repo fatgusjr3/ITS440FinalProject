@@ -1,4 +1,4 @@
-
+using Microsoft.Extensions.DependencyInjection;
 using ITS440FinalProject.Models;
 using ITS440FinalProject.Services;
 
@@ -6,19 +6,36 @@ namespace ITS440FinalProject;
 
 public partial class ItemsPage : ContentPage
 {
-    private readonly InventoryService itemService = new();
+    private readonly IProductService productService;
+    private readonly IUserService userService;
+    private readonly ICartService cartService;
 
-    private List<Inventory> allItems = new();
+    private List<Product> allProducts = new();
 
-    public ItemsPage()
+    public ItemsPage(
+        IProductService productService,
+        IUserService userService,
+        ICartService cartService)
     {
         InitializeComponent();
 
-        allItems = itemService.GetItems();
-
-        ItemsCollection.ItemsSource = allItems;
+        this.productService = productService;
+        this.userService = userService;
+        this.cartService = cartService;
 
         SizeChanged += OnPageSizeChanged;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await LoadProductsAsync();
+    }
+
+    private async Task LoadProductsAsync()
+    {
+        allProducts = await productService.GetProductsAsync();
+        ApplySearch(SearchEntry.Text);
     }
 
     private void OnPageSizeChanged(object? sender, EventArgs e)
@@ -42,15 +59,20 @@ public partial class ItemsPage : ContentPage
         object sender,
         TextChangedEventArgs e)
     {
-        string search = e.NewTextValue ?? "";
+        ApplySearch(e.NewTextValue);
+    }
 
-        var filtered = allItems
-            .Where(item =>
-                item.Name.Contains(
+    private void ApplySearch(string? searchText)
+    {
+        string search = searchText?.Trim() ?? "";
+
+        var filtered = allProducts
+            .Where(product =>
+                product.Name.Contains(
                     search,
                     StringComparison.OrdinalIgnoreCase)
                 ||
-                item.Category.Contains(
+                product.Category.Contains(
                     search,
                     StringComparison.OrdinalIgnoreCase))
             .ToList();
@@ -62,11 +84,64 @@ public partial class ItemsPage : ContentPage
         object sender,
         TappedEventArgs e)
     {
-        if (e.Parameter is int itemId)
+        if (e.Parameter is int productId)
         {
             await Navigation.PushAsync(
-                new ItemDetailsPage(itemId));
+                new ItemDetailsPage(productService, productId));
         }
+    }
+
+    private async void OnAddToCartClicked(
+        object sender,
+        EventArgs e)
+    {
+        if (sender is not Button button ||
+            !int.TryParse(
+                button.CommandParameter?.ToString(),
+                out int productId))
+            return;
+
+        try
+        {
+            await cartService.AddToCartAsync(productId);
+
+            await DisplayAlert(
+                "Added to Cart",
+                "The product was added to your shopping cart.",
+                "OK");
+        }
+        catch (InvalidOperationException ex)
+        {
+            await DisplayAlert(
+                "Unable to Add Item",
+                ex.Message,
+                "OK");
+        }
+    }
+
+    private async void OnCartClicked(
+        object sender,
+        EventArgs e)
+    {
+        await Navigation.PushAsync(
+            new CartPage(
+                cartService,
+                Handler.MauiContext!.Services
+                    .GetRequiredService<ShippingCalculatorService>(),
+                Handler.MauiContext!.Services
+                    .GetRequiredService<IOrderService>()));
+    }
+
+    private async void OnOrdersClicked(
+    object sender,
+    EventArgs e)
+    {
+        IOrderService orderService =
+            Handler.MauiContext!.Services
+                .GetRequiredService<IOrderService>();
+
+        await Navigation.PushAsync(
+            new MyOrdersPage(orderService));
     }
 
     private async void OnLogoutClicked(
@@ -81,6 +156,7 @@ public partial class ItemsPage : ContentPage
 
         if (confirm)
         {
+            await userService.LogoutAsync();
             await Navigation.PopToRootAsync();
         }
     }

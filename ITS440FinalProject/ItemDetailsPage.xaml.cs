@@ -1,33 +1,47 @@
+
+using ITS440FinalProject.Models;
 using ITS440FinalProject.Services;
 
 namespace ITS440FinalProject;
 
 public partial class ItemDetailsPage : ContentPage
 {
-    private readonly InventoryService itemService = new();
+    private readonly IProductService productService;
+    private readonly int productId;
 
-    public ItemDetailsPage(int itemId)
+    public ItemDetailsPage(
+        IProductService productService,
+        int productId)
     {
         InitializeComponent();
 
-        var item = itemService.GetItemById(itemId);
+        this.productService = productService;
+        this.productId = productId;
+    }
 
-        if (item == null)
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        Product? product = await productService.GetProductByIdAsync(productId);
+
+        if (product == null)
         {
-            DisplayAlert(
+            await DisplayAlert(
                 "Error",
-                "Item could not be found.",
+                "Product could not be found.",
                 "OK");
 
+            await Navigation.PopAsync();
             return;
         }
 
-        ItemImage.Source = item.Image;
-        ItemName.Text = item.Name;
-        ItemCategory.Text = item.Category;
-        ItemDescription.Text = item.Description;
-        ItemPrice.Text = item.Price.ToString("C");
-        ItemQuantity.Text = item.Quantity.ToString();
+        ItemImage.Source = product.ImageURL;
+        ItemName.Text = product.Name;
+        ItemCategory.Text = product.Category;
+        ItemDescription.Text = product.Description;
+        ItemPrice.Text = product.Price.ToString("C");
+        ItemQuantity.Text = product.Stock.ToString();
     }
 
     private async void OnBackClicked(

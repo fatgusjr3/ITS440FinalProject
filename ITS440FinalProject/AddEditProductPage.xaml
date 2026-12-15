@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ITS440FinalProject.AddEditProductPage"
+    Title="Product Details"
+    BackgroundColor="#080808">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="18">
+
+            <Label
+                x:Name="PageTitle"
+                Text="ADD NEW ITEM"
+                FontSize="26"
+                FontAttributes="Bold"
+                TextColor="#EF4444" />
+
+            <Label
+                Text="Enter the product information below."
+                FontSize="14"
+                TextColor="#AAAAAA" />
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Product Name" TextColor="White" />
+                <Entry
+                    x:Name="NameEntry"
+                    Placeholder="Enter product name"
+                    PlaceholderColor="#888888"
+                    TextColor="White"
+                    BackgroundColor="#202020" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Category" TextColor="White" />
+                <Entry
+                    x:Name="CategoryEntry"
+                    Placeholder="Enter category"
+                    PlaceholderColor="#888888"
+                    TextColor="White"
+                    BackgroundColor="#202020" />
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="6">
+                    <Label Text="Price" TextColor="White" />
+                    <Entry
+                        x:Name="PriceEntry"
+                        Placeholder="0.00"
+                        Keyboard="Numeric"
+                        PlaceholderColor="#888888"
+                        TextColor="White"
+                        BackgroundColor="#202020" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="6">
+                    <Label Text="Stock Quantity" TextColor="White" />
+                    <Entry
+                        x:Name="StockEntry"
+                        Placeholder="0"
+                        Keyboard="Numeric"
+                        PlaceholderColor="#888888"
+                        TextColor="White"
+                        BackgroundColor="#202020" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Description" TextColor="White" />
+                <Editor
+                    x:Name="DescriptionEditor"
+                    Placeholder="Enter product description"
+                    PlaceholderColor="#888888"
+                    TextColor="White"
+                    BackgroundColor="#202020"
+                    AutoSize="TextChanges"
+                    MinimumHeightRequest="110" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Image File Name" TextColor="White" />
+                <Entry
+                    x:Name="ImageEntry"
+                    Placeholder="example.jpg"
+                    PlaceholderColor="#888888"
+                    TextColor="White"
+                    BackgroundColor="#202020" />
+            </VerticalStackLayout>
+
+            <Button
+                x:Name="SaveButton"
+                Text="Save Product"
+                Clicked="OnSaveClicked"
+                BackgroundColor="#C62828"
+                TextColor="White"
+                FontAttributes="Bold"
+                CornerRadius="10"
+                HeightRequest="55" />
+
+            <Button
+                x:Name="RemoveButton"
+                Text="Remove Item"
+                Clicked="OnRemoveClicked"
+                IsVisible="False"
+                BackgroundColor="#991B1B"
+                TextColor="White"
+                FontAttributes="Bold"
+                CornerRadius="10"
+                HeightRequest="55" />
+
+            <Button
+                Text="Cancel"
+                Clicked="OnCancelClicked"
+                BackgroundColor="#252525"
+                TextColor="White"
+                CornerRadius="10"
+                HeightRequest="50" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ITS440FinalProject.AdminDashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Admin Dashboard"
+    BackgroundColor="#080808">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="24">
+
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="5">
+                    <Label
+                        Text="ADMIN DASHBOARD"
+                        FontSize="13"
+                        TextColor="#EF4444"
+                        FontAttributes="Bold" />
+
+                    <Label
+                        x:Name="WelcomeLabel"
+                        Text="Welcome back"
+                        FontSize="30"
+                        FontAttributes="Bold"
+                        TextColor="White" />
+
+                    <Label
+                        Text="Manage your store from one place."
+                        FontSize="14"
+                        TextColor="#AAAAAA" />
+                </VerticalStackLayout>
+
+                <Button
+                    Grid.Column="1"
+                    Text="+ ADD ITEM"
+                    Clicked="OnAddItemClicked"
+                    BackgroundColor="#C62828"
+                    TextColor="White"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    CornerRadius="10"
+                    VerticalOptions="Center" />
+
+                <Button
+                    Grid.Column="2"
+                    Text="Logout"
+                    Clicked="OnLogoutClicked"
+                    BackgroundColor="#252525"
+                    TextColor="White"
+                    CornerRadius="10"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <Label
+                Text="Inventory Overview"
+                FontSize="20"
+                FontAttributes="Bold"
+                TextColor="White" />
+
+            <Grid
+                ColumnDefinitions="*,*"
+                RowDefinitions="Auto,Auto"
+                ColumnSpacing="14"
+                RowSpacing="14">
+
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    BackgroundColor="#151515"
+                    Stroke="#303030"
+                    StrokeThickness="1"
+                    Padding="18"
+                    StrokeShape="RoundRectangle 14">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label
+                            Text="Total Products"
+                            TextColor="#AAAAAA"
+                            FontSize="14" />
+
+                        <Label
+                            x:Name="TotalProductsLabel"
+                            Text="0"
+                            TextColor="White"
+                            FontSize="30"
+                            FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    BackgroundColor="#151515"
+                    Stroke="#303030"
+                    StrokeThickness="1"
+                    Padding="18"
+                    StrokeShape="RoundRectangle 14">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label
+                            Text="Low Stock"
+                            TextColor="#AAAAAA"
+                            FontSize="14" />
+
+                        <Label
+                            x:Name="LowStockLabel"
+                            Text="0"
+                            TextColor="#F59E0B"
+                            FontSize="30"
+                            FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    BackgroundColor="#151515"
+                    Stroke="#303030"
+                    StrokeThickness="1"
+                    Padding="18"
+                    StrokeShape="RoundRectangle 14">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label
+                            Text="Out of Stock"
+                            TextColor="#AAAAAA"
+                            FontSize="14" />
+
+                        <Label
+                            x:Name="OutOfStockLabel"
+                            Text="0"
+                            TextColor="#EF4444"
+                            FontSize="30"
+                            FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    BackgroundColor="#151515"
+                    Stroke="#303030"
+                    StrokeThickness="1"
+                    Padding="18"
+                    StrokeShape="RoundRectangle 14">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label
+                            Text="Categories"
+                            TextColor="#AAAAAA"
+                            FontSize="14" />
+
+                        <Label
+                            x:Name="CategoriesLabel"
+                            Text="0"
+                            TextColor="White"
+                            FontSize="30"
+                            FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Label
+                Text="Store Management"
+                FontSize="20"
+                FontAttributes="Bold"
+                TextColor="White" />
+
+            <Button
+                Text="Manage Inventory"
+                Clicked="OnInventoryClicked"
+                BackgroundColor="#C62828"
+                TextColor="White"
+                FontAttributes="Bold"
+                FontSize="16"
+                CornerRadius="12"
+                HeightRequest="55" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                <Button
+                    Grid.Column="0"
+                    Text="Manage Orders"
+                    Clicked="OnOrdersClicked"
+                    BackgroundColor="#252525"
+                    TextColor="White"
+                    CornerRadius="12"
+                    HeightRequest="50" />
+
+                <Button
+                    Grid.Column="1"
+                    Text="Manage Customers"
+                    Clicked="OnCustomersClicked"
+                    BackgroundColor="#252525"
+                    TextColor="White"
+                    CornerRadius="12"
+                    HeightRequest="50" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

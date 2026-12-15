@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:ITS440FinalProject.Models"
+    x:Class="ITS440FinalProject.CartPage"
+    Title="Shopping Cart"
+    BackgroundColor="{StaticResource BackgroundColor}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="5">
+            <Label
+                Text="MY SHOPPING CART"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="White"/>
+
+            <Label
+                Text="Review your selected products"
+                TextColor="{StaticResource MutedText}"/>
+        </VerticalStackLayout>
+
+        <CollectionView
+            x:Name="CartCollection"
+            Grid.Row="1"
+            Margin="0,20">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    Spacing="12">
+
+                    <Label
+                        Text="Your cart is empty."
+                        FontSize="20"
+                        TextColor="White"/>
+
+                    <Label
+                        Text="Return to the catalog to add products."
+                        TextColor="Gray"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CartItem">
+
+                    <Border
+                        BackgroundColor="#151515"
+                        Stroke="#333333"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="15"
+                        Margin="0,0,0,12">
+
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            RowDefinitions="Auto,Auto,Auto"
+                            ColumnSpacing="12">
+
+                            <Label
+                                Text="{Binding Product.Name}"
+                                FontSize="17"
+                                FontAttributes="Bold"
+                                TextColor="White"/>
+
+                            <Label
+                                Grid.Row="1"
+                                Text="{Binding Product.Price, StringFormat='{}{0:C}'}"
+                                TextColor="#FF6666"
+                                FontSize="15"/>
+
+                            <HorizontalStackLayout
+                                Grid.Row="2"
+                                Spacing="8"
+                                VerticalOptions="Center">
+
+                                <Button
+                                    Text="-"
+                                    Clicked="OnDecreaseClicked"
+                                    CommandParameter="{Binding Product.ID}"
+                                    WidthRequest="38"
+                                    HeightRequest="35"
+                                    Padding="0"
+                                    BackgroundColor="#333333"
+                                    TextColor="White"/>
+
+                                <Label
+                                    Text="{Binding Quantity}"
+                                    TextColor="White"
+                                    VerticalOptions="Center"
+                                    FontSize="16"/>
+
+                                <Button
+                                    Text="+"
+                                    Clicked="OnIncreaseClicked"
+                                    CommandParameter="{Binding Product.ID}"
+                                    WidthRequest="38"
+                                    HeightRequest="35"
+                                    Padding="0"
+                                    BackgroundColor="#8B1717"
+                                    TextColor="White"/>
+
+                            </HorizontalStackLayout>
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Grid.RowSpan="3"
+                                VerticalOptions="Center"
+                                Spacing="8">
+
+                                <Label
+                                    Text="{Binding Subtotal, StringFormat='{}{0:C}'}"
+                                    FontSize="17"
+                                    FontAttributes="Bold"
+                                    TextColor="White"/>
+
+                                <Button
+                                    Text="REMOVE"
+                                    Clicked="OnRemoveClicked"
+                                    CommandParameter="{Binding Product.ID}"
+                                    BackgroundColor="#421515"
+                                    TextColor="#FF7777"
+                                    FontSize="11"
+                                    Padding="8,5"/>
+
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Border
+            Grid.Row="2"
+            BackgroundColor="#151515"
+            Stroke="#333333"
+            StrokeShape="RoundRectangle 10"
+            Padding="18">
+
+            <VerticalStackLayout Spacing="12">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label
+                        Text="Subtotal"
+                        TextColor="White"
+                        FontSize="18"/>
+
+                    <Label
+                        x:Name="SubtotalLabel"
+                        Grid.Column="1"
+                        Text="$0.00"
+                        TextColor="#FF5555"
+                        FontSize="20"
+                        FontAttributes="Bold"/>
+                </Grid>
+
+                <Button
+                    Text="CONTINUE TO CHECKOUT"
+                    Clicked="OnCheckoutClicked"
+                    BackgroundColor="#C62828"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="50"/>
+
+                <Button
+                    Text="CONTINUE SHOPPING"
+                    Clicked="OnContinueShoppingClicked"
+                    BackgroundColor="#333333"
+                    TextColor="White"
+                    HeightRequest="42"/>
+
+            </VerticalStackLayout>
+        </Border>
+
+    </Grid>
+</ContentPage>

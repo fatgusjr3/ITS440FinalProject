@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿
+using Microsoft.Extensions.Logging;
+using ITS440FinalProject.Services;
 
 namespace ITS440FinalProject
 {
@@ -21,6 +23,13 @@ namespace ITS440FinalProject
                         "OpenSansSemibold");
                 });
 
+            // Register application services
+            builder.Services.AddSingleton<IProductService, MockProductService>();
+            builder.Services.AddSingleton<IUserService, MockUserService>();
+            builder.Services.AddTransient<MainPage>();
+            builder.Services.AddSingleton<ICartService, MockCartService>();
+            builder.Services.AddSingleton<ShippingCalculatorService>();
+            builder.Services.AddSingleton<IOrderService, MockOrderService>();
 #if DEBUG
             builder.Logging.AddDebug();
 #endif

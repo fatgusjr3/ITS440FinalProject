@@ -36,14 +36,14 @@
                             HorizontalOptions="Center">
 
                             <Label
-                                Text="MY INVENTORY"
+                                Text="SCAMAZON"
                                 FontSize="30"
                                 FontAttributes="Bold"
                                 TextColor="White"
                                 HorizontalTextAlignment="Center"/>
 
                             <Label
-                                Text="MANAGE. TRACK. ORGANIZE."
+                                Text="WE LOVE TO SCAM OURCUSTOMERS "
                                 FontSize="13"
                                 TextColor="#FF5555"
                                 HorizontalTextAlignment="Center"/>
@@ -67,7 +67,7 @@
                         TextColor="White"/>
 
                     <Label
-                        Text="Sign in to access your inventory."
+                        Text="Sign in to see our totally not ripoff items."
                         TextColor="{StaticResource MutedText}"/>
 
                     <Label

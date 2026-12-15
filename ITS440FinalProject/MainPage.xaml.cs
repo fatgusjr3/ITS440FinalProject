@@ -1,29 +1,52 @@
-﻿namespace ITS440FinalProject
+﻿
+using ITS440FinalProject.Services;
+
+namespace ITS440FinalProject
 {
     public partial class MainPage : ContentPage
     {
-        public MainPage()
+        private readonly ICartService cartService;
+        private readonly IUserService userService;
+        private readonly IProductService productService;
+
+        public MainPage(
+            ICartService cartService,
+            IUserService userService,
+            IProductService productService)
         {
             InitializeComponent();
+
+            this.cartService = cartService;
+            this.userService = userService;
+            this.productService = productService;
         }
 
         private async void OnLoginClicked(
             object sender,
             EventArgs e)
         {
-            string username = UsernameEntry.Text ?? "";
+            string username = UsernameEntry.Text?.Trim() ?? "";
             string password = PasswordEntry.Text ?? "";
 
-            // Temporary development login only.
-            if (username == "admin" && password == "1234")
-            {
-                ErrorLabel.Text = "";
+            var user = await userService.LoginAsync(username, password);
 
-                await Navigation.PushAsync(new ItemsPage());
+            if (user == null)
+            {
+                ErrorLabel.Text = "Invalid username or password.";
+                return;
+            }
+
+            ErrorLabel.Text = "";
+
+            if (user.Role.Equals("Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                await Navigation.PushAsync(
+                    new AdminDashboardPage(productService, userService));
             }
             else
             {
-                ErrorLabel.Text = "Invalid username or password.";
+                await Navigation.PushAsync(
+                    new ItemsPage(productService, userService, cartService));
             }
         }
     }
