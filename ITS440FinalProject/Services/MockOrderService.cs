@@ -30,7 +30,7 @@ namespace ITS440FinalProject.Services
         {
             User? customer = await userService.GetCurrentUserAsync();
 
-            if (customer == null || customer.Role != "Customer")
+            if (customer == null || customer.Role != "Client")
                 throw new InvalidOperationException(
                     "Please log in with a customer account.");
 
