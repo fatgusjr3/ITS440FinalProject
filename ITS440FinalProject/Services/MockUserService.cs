@@ -25,7 +25,7 @@ namespace ITS440FinalProject.Services
                 Username = "customer",
                 PasswordHash = "1234",
                 Email = "customer@example.com",
-                Role = "Customer",
+                Role = "Client",
                 Name = "Test Customer"
             }
         };
