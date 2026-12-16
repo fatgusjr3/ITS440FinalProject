@@ -14,35 +14,45 @@ namespace ITS440FinalProject.Services
         private readonly IUserService userService;
         private readonly ICartService cartService;
 
-        public MySqlOrderService(IUserService userService, ICartService cartService)
+        public MySqlOrderService(
+            IUserService userService,
+            ICartService cartService)
         {
             this.userService = userService;
             this.cartService = cartService;
         }
 
-        public async Task<Order> PlaceOrderAsync(Address deliveryAddress, string deliveryEstimate)
+        // CUSTOMER: Place an order.
+        public async Task<Order> PlaceOrderAsync(
+            Address deliveryAddress,
+            string deliveryEstimate)
         {
             var customer = await userService.GetCurrentUserAsync();
 
             if (customer == null)
             {
-                throw new UnauthorizedAccessException("You must be logged in to place an order.");
+                throw new UnauthorizedAccessException(
+                    "You must be logged in to place an order.");
             }
 
-            if (!deliveryAddress.IsValid || string.IsNullOrWhiteSpace(deliveryEstimate))
+            if (!deliveryAddress.IsValid ||
+                string.IsNullOrWhiteSpace(deliveryEstimate))
             {
-                throw new InvalidOperationException("Delivery information is incomplete.");
+                throw new InvalidOperationException(
+                    "Delivery information is incomplete.");
             }
 
             var cartItems = await cartService.GetCartItemsAsync();
 
             if (cartItems.Count == 0)
             {
-                throw new InvalidOperationException("Your shopping cart is empty.");
+                throw new InvalidOperationException(
+                    "Your shopping cart is empty.");
             }
 
             using var conn = DBConnections.MySqlConnectionAWS();
             await conn.OpenAsync();
+
             using var tx = conn.BeginTransaction();
 
             try
@@ -57,7 +67,9 @@ namespace ITS440FinalProject.Services
                         conn,
                         tx);
 
-                    SqlStr.Parameters.AddWithValue("@id", cartItem.Product.ID);
+                    SqlStr.Parameters.AddWithValue(
+                        "@id",
+                        cartItem.Product.ID);
 
                     string name;
                     decimal price;
@@ -76,7 +88,8 @@ namespace ITS440FinalProject.Services
                         stock = reader.GetInt32("Stock");
                     }
 
-                    if (cartItem.Quantity <= 0 || stock < cartItem.Quantity)
+                    if (cartItem.Quantity <= 0 ||
+                        stock < cartItem.Quantity)
                     {
                         throw new InvalidOperationException(
                             $"Not enough stock available for {name}. Please update your cart.");
@@ -116,7 +129,8 @@ namespace ITS440FinalProject.Services
                     conn,
                     tx);
 
-                var orderId = Convert.ToInt32(await idCmd.ExecuteScalarAsync());
+                var orderId = Convert.ToInt32(
+                    await idCmd.ExecuteScalarAsync());
 
                 foreach (var item in orderItems)
                 {
@@ -169,6 +183,7 @@ namespace ITS440FinalProject.Services
             }
         }
 
+        // CUSTOMER: Load the currently logged-in customer's orders.
         public async Task<List<Order>> GetMyOrdersAsync()
         {
             var customer = await userService.GetCurrentUserAsync();
@@ -217,12 +232,15 @@ namespace ITS440FinalProject.Services
 
             foreach (var order in orders)
             {
-                order.Items = await LoadOrderItemsAsync(conn, order.OrderID);
+                order.Items = await LoadOrderItemsAsync(
+                    conn,
+                    order.OrderID);
             }
 
             return orders;
         }
 
+        // Load the products belonging to a specific order.
         private static async Task<List<OrderItem>> LoadOrderItemsAsync(
             MySqlConnection conn,
             int orderId)
@@ -254,6 +272,40 @@ namespace ITS440FinalProject.Services
             return items;
         }
 
+        // PARTNER'S ADDITION: Convert a database record into an Order.
+        private static Order ReadOrder(MySqlDataReader reader)
+        {
+            var address = new Address
+            {
+                Street = reader.GetString("StreetAddress"),
+                City = reader.GetString("City"),
+                State = reader.GetString("State"),
+                PostalCode = reader.GetString("PostalCode")
+            };
+
+            int customerNameOrdinal =
+                reader.GetOrdinal("CustomerName");
+
+            int estimateOrdinal =
+                reader.GetOrdinal("DeliveryEstimate");
+
+            return new Order
+            {
+                OrderID = reader.GetInt32("Id"),
+                CustomerID = reader.GetInt32("UserId"),
+                CustomerName = reader.IsDBNull(customerNameOrdinal)
+                    ? ""
+                    : reader.GetString(customerNameOrdinal),
+                OrderDate = reader.GetDateTime("OrderDate"),
+                Total = reader.GetDecimal("Total"),
+                Status = reader.GetString("Status"),
+                DeliveryAddress = address.ToString(),
+                DeliveryEstimate = reader.IsDBNull(estimateOrdinal)
+                    ? ""
+                    : reader.GetString("DeliveryEstimate")
+            };
+        }
+
         // ADMIN: Load every customer's orders.
         public async Task<List<Order>> GetAllOrdersAsync()
         {
@@ -264,44 +316,29 @@ namespace ITS440FinalProject.Services
             using var conn = DBConnections.MySqlConnectionAWS();
             await conn.OpenAsync();
 
-            using var cmd = new MySqlCommand(
+            string sql =
                 "SELECT o.Id, o.UserId, " +
                 "COALESCE(NULLIF(u.Name, ''), u.Username, 'Unknown') AS CustomerName, " +
                 "o.OrderDate, o.Total, o.Status, " +
                 "o.StreetAddress, o.City, o.State, o.PostalCode, o.DeliveryEstimate " +
                 "FROM Orders o " +
                 "LEFT JOIN Users u ON o.UserId = u.Id " +
-                "ORDER BY o.OrderDate DESC",
-                conn);
+                "ORDER BY o.OrderDate DESC";
 
+            using (var cmd = new MySqlCommand(sql, conn))
             using (var reader = await cmd.ExecuteReaderAsync())
             {
                 while (await reader.ReadAsync())
                 {
-                    orders.Add(new Order
-                    {
-                        OrderID = reader.GetInt32("Id"),
-                        CustomerID = reader.GetInt32("UserId"),
-                        CustomerName = reader.GetString("CustomerName"),
-                        OrderDate = reader.GetDateTime("OrderDate"),
-                        Total = reader.GetDecimal("Total"),
-                        Status = reader.GetString("Status"),
-                        DeliveryAddress =
-                            $"{reader.GetString("StreetAddress")}, " +
-                            $"{reader.GetString("City")}, " +
-                            $"{reader.GetString("State")} " +
-                            $"{reader.GetString("PostalCode")}",
-                        DeliveryEstimate =
-                            reader.IsDBNull(reader.GetOrdinal("DeliveryEstimate"))
-                                ? ""
-                                : reader.GetString("DeliveryEstimate")
-                    });
+                    orders.Add(ReadOrder(reader));
                 }
             }
 
             foreach (var order in orders)
             {
-                order.Items = await LoadOrderItemsAsync(conn, order.OrderID);
+                order.Items = await LoadOrderItemsAsync(
+                    conn,
+                    order.OrderID);
             }
 
             return orders;
@@ -316,8 +353,10 @@ namespace ITS440FinalProject.Services
 
             if (updatedItems == null ||
                 updatedItems.Count == 0 ||
-                updatedItems.Any(item => item.Quantity <= 0 || item.ProductID <= 0) ||
-                updatedItems.Select(item => item.ProductID).Distinct().Count() != updatedItems.Count)
+                updatedItems.Any(item =>
+                    item.Quantity <= 0 || item.ProductID <= 0) ||
+                updatedItems.Select(item => item.ProductID)
+                    .Distinct().Count() != updatedItems.Count)
             {
                 throw new InvalidOperationException(
                     "The order must contain valid products with quantities greater than zero.");
@@ -387,7 +426,8 @@ namespace ITS440FinalProject.Services
                     var updated = updatedItems.First(
                         item => item.ProductID == existing.ProductID);
 
-                    int difference = updated.Quantity - existing.Quantity;
+                    int difference =
+                        updated.Quantity - existing.Quantity;
 
                     if (difference > 0)
                     {
@@ -398,10 +438,16 @@ namespace ITS440FinalProject.Services
                             conn,
                             tx);
 
-                        stockCmd.Parameters.AddWithValue("@difference", difference);
-                        stockCmd.Parameters.AddWithValue("@pid", existing.ProductID);
+                        stockCmd.Parameters.AddWithValue(
+                            "@difference",
+                            difference);
 
-                        int affected = await stockCmd.ExecuteNonQueryAsync();
+                        stockCmd.Parameters.AddWithValue(
+                            "@pid",
+                            existing.ProductID);
+
+                        int affected =
+                            await stockCmd.ExecuteNonQueryAsync();
 
                         if (affected != 1)
                         {
@@ -418,10 +464,16 @@ namespace ITS440FinalProject.Services
                             conn,
                             tx);
 
-                        stockCmd.Parameters.AddWithValue("@difference", -difference);
-                        stockCmd.Parameters.AddWithValue("@pid", existing.ProductID);
+                        stockCmd.Parameters.AddWithValue(
+                            "@difference",
+                            -difference);
 
-                        int affected = await stockCmd.ExecuteNonQueryAsync();
+                        stockCmd.Parameters.AddWithValue(
+                            "@pid",
+                            existing.ProductID);
+
+                        int affected =
+                            await stockCmd.ExecuteNonQueryAsync();
 
                         if (affected != 1)
                         {
@@ -437,9 +489,17 @@ namespace ITS440FinalProject.Services
                         conn,
                         tx);
 
-                    updateCmd.Parameters.AddWithValue("@qty", updated.Quantity);
-                    updateCmd.Parameters.AddWithValue("@oid", orderId);
-                    updateCmd.Parameters.AddWithValue("@pid", existing.ProductID);
+                    updateCmd.Parameters.AddWithValue(
+                        "@qty",
+                        updated.Quantity);
+
+                    updateCmd.Parameters.AddWithValue(
+                        "@oid",
+                        orderId);
+
+                    updateCmd.Parameters.AddWithValue(
+                        "@pid",
+                        existing.ProductID);
 
                     await updateCmd.ExecuteNonQueryAsync();
 
@@ -532,7 +592,8 @@ namespace ITS440FinalProject.Services
                     stockCmd.Parameters.AddWithValue("@qty", item.Quantity);
                     stockCmd.Parameters.AddWithValue("@pid", item.ProductID);
 
-                    int affected = await stockCmd.ExecuteNonQueryAsync();
+                    int affected =
+                        await stockCmd.ExecuteNonQueryAsync();
 
                     if (affected != 1)
                     {
@@ -547,6 +608,7 @@ namespace ITS440FinalProject.Services
                     tx);
 
                 deleteItemsCmd.Parameters.AddWithValue("@oid", orderId);
+
                 await deleteItemsCmd.ExecuteNonQueryAsync();
 
                 using var deleteOrderCmd = new MySqlCommand(
@@ -555,6 +617,7 @@ namespace ITS440FinalProject.Services
                     tx);
 
                 deleteOrderCmd.Parameters.AddWithValue("@oid", orderId);
+
                 await deleteOrderCmd.ExecuteNonQueryAsync();
 
                 await tx.CommitAsync();
@@ -571,7 +634,8 @@ namespace ITS440FinalProject.Services
         // ADMIN: Verify the currently logged-in user is an administrator.
         private async Task EnsureAdminAsync()
         {
-            var currentUser = await userService.GetCurrentUserAsync();
+            var currentUser =
+                await userService.GetCurrentUserAsync();
 
             if (currentUser == null ||
                 !string.Equals(
