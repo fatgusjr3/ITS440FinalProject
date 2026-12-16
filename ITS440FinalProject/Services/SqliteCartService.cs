@@ -81,9 +81,12 @@ namespace ITS440FinalProject.Services
                 throw new InvalidOperationException("Product not found.");
             }
 
-            if (quantity < 1 || quantity > product.Stock)
+            if (quantity < 1 )
             {
-                throw new InvalidOperationException("Please enter a quantity within the available stock.");
+                throw new InvalidOperationException("Item cart quantity cannot be below 1.");
+            } else if (quantity > product.Stock)
+            {
+                throw new InvalidOperationException("No additional stock available to add to cart.");
             }
 
             var rows = await localDB.GetCartRowsAsync();
