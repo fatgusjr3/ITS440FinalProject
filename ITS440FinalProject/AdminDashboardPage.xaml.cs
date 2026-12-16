@@ -70,10 +70,22 @@ public partial class AdminDashboardPage : ContentPage
         object sender,
         EventArgs e)
     {
-        await DisplayAlertAsync(
-            "Coming Soon",
-            "Order management will be added next.",
-            "OK");
+        try
+        {
+            IOrderService orderService =
+                Handler.MauiContext!.Services
+                    .GetRequiredService<IOrderService>();
+
+            await Navigation.PushAsync(
+                new AdminOrdersPage(orderService, userService));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Orders Error",
+                ex.Message,
+                "OK");
+        }
     }
 
     private async void OnCustomersClicked(

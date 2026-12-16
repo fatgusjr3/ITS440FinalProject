@@ -1,8 +1,10 @@
-﻿using ITS440FinalProject.DBRepository;
+﻿
+using ITS440FinalProject.DBRepository;
 using ITS440FinalProject.Models;
 using MySqlConnector;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace ITS440FinalProject.Services
@@ -22,6 +24,10 @@ namespace ITS440FinalProject.Services
         {
             var customer = await userService.GetCurrentUserAsync();
 
+            if (customer == null)
+            {
+                throw new UnauthorizedAccessException("You must be logged in to place an order.");
+            }
 
             if (!deliveryAddress.IsValid || string.IsNullOrWhiteSpace(deliveryEstimate))
             {
@@ -29,16 +35,15 @@ namespace ITS440FinalProject.Services
             }
 
             var cartItems = await cartService.GetCartItemsAsync();
+
             if (cartItems.Count == 0)
             {
                 throw new InvalidOperationException("Your shopping cart is empty.");
             }
 
-
             using var conn = DBConnections.MySqlConnectionAWS();
             await conn.OpenAsync();
             using var tx = conn.BeginTransaction();
-
 
             try
             {
@@ -47,7 +52,11 @@ namespace ITS440FinalProject.Services
 
                 foreach (var cartItem in cartItems)
                 {
-                    using var SqlStr = new MySqlCommand("SELECT Name, Price, Stock FROM Products WHERE Id=@id FOR UPDATE", conn, tx);
+                    using var SqlStr = new MySqlCommand(
+                        "SELECT Name, Price, Stock FROM Products WHERE Id=@id FOR UPDATE",
+                        conn,
+                        tx);
+
                     SqlStr.Parameters.AddWithValue("@id", cartItem.Product.ID);
 
                     string name;
@@ -58,7 +67,8 @@ namespace ITS440FinalProject.Services
                     {
                         if (!await reader.ReadAsync())
                         {
-                            throw new InvalidOperationException($"{cartItem.Product.Name} is no longer available.");
+                            throw new InvalidOperationException(
+                                $"{cartItem.Product.Name} is no longer available.");
                         }
 
                         name = reader.GetString("Name");
@@ -68,7 +78,8 @@ namespace ITS440FinalProject.Services
 
                     if (cartItem.Quantity <= 0 || stock < cartItem.Quantity)
                     {
-                        throw new InvalidOperationException($"Not enough stock available for {name}. Please update your cart.");
+                        throw new InvalidOperationException(
+                            $"Not enough stock available for {name}. Please update your cart.");
                     }
 
                     orderItems.Add(new OrderItem
@@ -78,12 +89,16 @@ namespace ITS440FinalProject.Services
                         UnitPrice = price,
                         Quantity = cartItem.Quantity
                     });
+
                     total += price * cartItem.Quantity;
                 }
 
-                using var orderCmd = new MySqlCommand("INSERT INTO Orders " +
+                using var orderCmd = new MySqlCommand(
+                    "INSERT INTO Orders " +
                     "(UserId, OrderDate, Total, Status, StreetAddress, City, State, PostalCode, DeliveryEstimate) " +
-                    "VALUES (@uid, @date, @total, 'Pending', @street, @city, @state, @PostalCode, @estimate)", conn, tx);
+                    "VALUES (@uid, @date, @total, 'Pending', @street, @city, @state, @PostalCode, @estimate)",
+                    conn,
+                    tx);
 
                 orderCmd.Parameters.AddWithValue("@uid", customer.ID);
                 orderCmd.Parameters.AddWithValue("@date", DateTime.Now);
@@ -97,14 +112,19 @@ namespace ITS440FinalProject.Services
                 await orderCmd.ExecuteNonQueryAsync();
 
                 using var idCmd = new MySqlCommand(
-                    "SELECT LAST_INSERT_ID();", conn, tx);
-                var orderId = Convert.ToInt32(await idCmd.ExecuteScalarAsync()); // Get the last inserted order ID
+                    "SELECT LAST_INSERT_ID();",
+                    conn,
+                    tx);
 
-                foreach (var item in orderItems) //Add each order item to the OrderItems table, and then update the stock in the Products table
+                var orderId = Convert.ToInt32(await idCmd.ExecuteScalarAsync());
+
+                foreach (var item in orderItems)
                 {
                     using var itemCmd = new MySqlCommand(
                         "INSERT INTO OrderItems (OrderId, ProductId, ProductName, Quantity, UnitPrice) " +
-                        "VALUES (@oid, @pid, @name, @qty, @price)", conn, tx);
+                        "VALUES (@oid, @pid, @name, @qty, @price)",
+                        conn,
+                        tx);
 
                     itemCmd.Parameters.AddWithValue("@oid", orderId);
                     itemCmd.Parameters.AddWithValue("@pid", item.ProductID);
@@ -114,7 +134,11 @@ namespace ITS440FinalProject.Services
 
                     await itemCmd.ExecuteNonQueryAsync();
 
-                    using var stockCmd = new MySqlCommand("UPDATE Products SET Stock = Stock - @qty WHERE Id=@pid", conn, tx);
+                    using var stockCmd = new MySqlCommand(
+                        "UPDATE Products SET Stock = Stock - @qty WHERE Id=@pid",
+                        conn,
+                        tx);
+
                     stockCmd.Parameters.AddWithValue("@qty", item.Quantity);
                     stockCmd.Parameters.AddWithValue("@pid", item.ProductID);
 
@@ -122,7 +146,8 @@ namespace ITS440FinalProject.Services
                 }
 
                 await tx.CommitAsync();
-                await cartService.ClearCartAsync(); // Clear the cart after successfully placing the order
+
+                await cartService.ClearCartAsync();
 
                 return new Order
                 {
@@ -144,10 +169,10 @@ namespace ITS440FinalProject.Services
             }
         }
 
-
         public async Task<List<Order>> GetMyOrdersAsync()
         {
             var customer = await userService.GetCurrentUserAsync();
+
             if (customer == null)
             {
                 return new List<Order>();
@@ -160,7 +185,9 @@ namespace ITS440FinalProject.Services
 
             using var cmd = new MySqlCommand(
                 "SELECT Id, OrderDate, Total, Status, StreetAddress, City, State, PostalCode, DeliveryEstimate " +
-                "FROM Orders WHERE UserId=@uid ORDER BY OrderDate DESC", conn);
+                "FROM Orders WHERE UserId=@uid ORDER BY OrderDate DESC",
+                conn);
+
             cmd.Parameters.AddWithValue("@uid", customer.ID);
 
             using (var reader = await cmd.ExecuteReaderAsync())
@@ -180,12 +207,15 @@ namespace ITS440FinalProject.Services
                             $"{reader.GetString("City")}, " +
                             $"{reader.GetString("State")} " +
                             $"{reader.GetString("PostalCode")}",
-                        DeliveryEstimate = reader.IsDBNull(reader.GetOrdinal("DeliveryEstimate")) ? "" : reader.GetString("DeliveryEstimate") //Handle null values for DeliveryEstimate, if it's null, set it to an empty string
+                        DeliveryEstimate =
+                            reader.IsDBNull(reader.GetOrdinal("DeliveryEstimate"))
+                                ? ""
+                                : reader.GetString("DeliveryEstimate")
                     });
                 }
             }
 
-            foreach (var order in orders) //Load the order items for each order and assign them to the Items List (List<OrderItem>) property of the Order object
+            foreach (var order in orders)
             {
                 order.Items = await LoadOrderItemsAsync(conn, order.OrderID);
             }
@@ -193,27 +223,365 @@ namespace ITS440FinalProject.Services
             return orders;
         }
 
-        private static async Task<List<OrderItem>> LoadOrderItemsAsync(MySqlConnection conn, int orderId) //Load the order items for a specific order from the database and return them as a List<OrderItem>
+        private static async Task<List<OrderItem>> LoadOrderItemsAsync(
+            MySqlConnection conn,
+            int orderId)
         {
             var items = new List<OrderItem>();
 
             using var cmd = new MySqlCommand(
                 "SELECT ProductId, ProductName, UnitPrice, Quantity " +
-                "FROM OrderItems WHERE OrderId=@oid", conn);
+                "FROM OrderItems WHERE OrderId=@oid",
+                conn);
+
             cmd.Parameters.AddWithValue("@oid", orderId);
 
             using var reader = await cmd.ExecuteReaderAsync();
+
             while (await reader.ReadAsync())
             {
                 items.Add(new OrderItem
                 {
-                    ProductID = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? 0 : reader.GetInt32("ProductId"),
+                    ProductID = reader.IsDBNull(reader.GetOrdinal("ProductId"))
+                        ? 0
+                        : reader.GetInt32("ProductId"),
                     ProductName = reader.GetString("ProductName"),
                     UnitPrice = reader.GetDecimal("UnitPrice"),
                     Quantity = reader.GetInt32("Quantity")
                 });
             }
+
             return items;
+        }
+
+        // ADMIN: Load every customer's orders.
+        public async Task<List<Order>> GetAllOrdersAsync()
+        {
+            await EnsureAdminAsync();
+
+            var orders = new List<Order>();
+
+            using var conn = DBConnections.MySqlConnectionAWS();
+            await conn.OpenAsync();
+
+            using var cmd = new MySqlCommand(
+                "SELECT o.Id, o.UserId, " +
+                "COALESCE(NULLIF(u.Name, ''), u.Username, 'Unknown') AS CustomerName, " +
+                "o.OrderDate, o.Total, o.Status, " +
+                "o.StreetAddress, o.City, o.State, o.PostalCode, o.DeliveryEstimate " +
+                "FROM Orders o " +
+                "LEFT JOIN Users u ON o.UserId = u.Id " +
+                "ORDER BY o.OrderDate DESC",
+                conn);
+
+            using (var reader = await cmd.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    orders.Add(new Order
+                    {
+                        OrderID = reader.GetInt32("Id"),
+                        CustomerID = reader.GetInt32("UserId"),
+                        CustomerName = reader.GetString("CustomerName"),
+                        OrderDate = reader.GetDateTime("OrderDate"),
+                        Total = reader.GetDecimal("Total"),
+                        Status = reader.GetString("Status"),
+                        DeliveryAddress =
+                            $"{reader.GetString("StreetAddress")}, " +
+                            $"{reader.GetString("City")}, " +
+                            $"{reader.GetString("State")} " +
+                            $"{reader.GetString("PostalCode")}",
+                        DeliveryEstimate =
+                            reader.IsDBNull(reader.GetOrdinal("DeliveryEstimate"))
+                                ? ""
+                                : reader.GetString("DeliveryEstimate")
+                    });
+                }
+            }
+
+            foreach (var order in orders)
+            {
+                order.Items = await LoadOrderItemsAsync(conn, order.OrderID);
+            }
+
+            return orders;
+        }
+
+        // ADMIN: Update quantities and adjust inventory.
+        public async Task<bool> UpdateOrderQuantitiesAsync(
+            int orderId,
+            List<OrderItem> updatedItems)
+        {
+            await EnsureAdminAsync();
+
+            if (updatedItems == null ||
+                updatedItems.Count == 0 ||
+                updatedItems.Any(item => item.Quantity <= 0 || item.ProductID <= 0) ||
+                updatedItems.Select(item => item.ProductID).Distinct().Count() != updatedItems.Count)
+            {
+                throw new InvalidOperationException(
+                    "The order must contain valid products with quantities greater than zero.");
+            }
+
+            using var conn = DBConnections.MySqlConnectionAWS();
+            await conn.OpenAsync();
+
+            using var tx = await conn.BeginTransactionAsync();
+
+            try
+            {
+                using var orderCmd = new MySqlCommand(
+                    "SELECT Id FROM Orders WHERE Id = @oid FOR UPDATE",
+                    conn,
+                    tx);
+
+                orderCmd.Parameters.AddWithValue("@oid", orderId);
+
+                var orderExists = await orderCmd.ExecuteScalarAsync();
+
+                if (orderExists == null)
+                {
+                    await tx.RollbackAsync();
+                    return false;
+                }
+
+                var existingItems = new List<OrderItem>();
+
+                using (var itemsCmd = new MySqlCommand(
+                    "SELECT ProductId, ProductName, UnitPrice, Quantity " +
+                    "FROM OrderItems WHERE OrderId = @oid FOR UPDATE",
+                    conn,
+                    tx))
+                {
+                    itemsCmd.Parameters.AddWithValue("@oid", orderId);
+
+                    using var reader = await itemsCmd.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        existingItems.Add(new OrderItem
+                        {
+                            ProductID = reader.IsDBNull(reader.GetOrdinal("ProductId"))
+                                ? 0
+                                : reader.GetInt32("ProductId"),
+                            ProductName = reader.GetString("ProductName"),
+                            UnitPrice = reader.GetDecimal("UnitPrice"),
+                            Quantity = reader.GetInt32("Quantity")
+                        });
+                    }
+                }
+
+                if (existingItems.Count != updatedItems.Count ||
+                    existingItems.Any(existing =>
+                        !updatedItems.Any(updated =>
+                            updated.ProductID == existing.ProductID)))
+                {
+                    throw new InvalidOperationException(
+                        "You can only change quantities of products already in this order.");
+                }
+
+                decimal newTotal = 0m;
+
+                foreach (var existing in existingItems)
+                {
+                    var updated = updatedItems.First(
+                        item => item.ProductID == existing.ProductID);
+
+                    int difference = updated.Quantity - existing.Quantity;
+
+                    if (difference > 0)
+                    {
+                        using var stockCmd = new MySqlCommand(
+                            "UPDATE Products " +
+                            "SET Stock = Stock - @difference " +
+                            "WHERE Id = @pid AND Stock >= @difference",
+                            conn,
+                            tx);
+
+                        stockCmd.Parameters.AddWithValue("@difference", difference);
+                        stockCmd.Parameters.AddWithValue("@pid", existing.ProductID);
+
+                        int affected = await stockCmd.ExecuteNonQueryAsync();
+
+                        if (affected != 1)
+                        {
+                            throw new InvalidOperationException(
+                                $"Not enough inventory available for {existing.ProductName}.");
+                        }
+                    }
+                    else if (difference < 0)
+                    {
+                        using var stockCmd = new MySqlCommand(
+                            "UPDATE Products " +
+                            "SET Stock = Stock + @difference " +
+                            "WHERE Id = @pid",
+                            conn,
+                            tx);
+
+                        stockCmd.Parameters.AddWithValue("@difference", -difference);
+                        stockCmd.Parameters.AddWithValue("@pid", existing.ProductID);
+
+                        int affected = await stockCmd.ExecuteNonQueryAsync();
+
+                        if (affected != 1)
+                        {
+                            throw new InvalidOperationException(
+                                $"Could not update inventory for {existing.ProductName}.");
+                        }
+                    }
+
+                    using var updateCmd = new MySqlCommand(
+                        "UPDATE OrderItems " +
+                        "SET Quantity = @qty " +
+                        "WHERE OrderId = @oid AND ProductId = @pid",
+                        conn,
+                        tx);
+
+                    updateCmd.Parameters.AddWithValue("@qty", updated.Quantity);
+                    updateCmd.Parameters.AddWithValue("@oid", orderId);
+                    updateCmd.Parameters.AddWithValue("@pid", existing.ProductID);
+
+                    await updateCmd.ExecuteNonQueryAsync();
+
+                    newTotal += existing.UnitPrice * updated.Quantity;
+                }
+
+                using var totalCmd = new MySqlCommand(
+                    "UPDATE Orders SET Total = @total WHERE Id = @oid",
+                    conn,
+                    tx);
+
+                totalCmd.Parameters.AddWithValue("@total", newTotal);
+                totalCmd.Parameters.AddWithValue("@oid", orderId);
+
+                await totalCmd.ExecuteNonQueryAsync();
+
+                await tx.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+        }
+
+        // ADMIN: Delete an order and return its products to inventory.
+        public async Task<bool> DeleteOrderAsync(int orderId)
+        {
+            await EnsureAdminAsync();
+
+            using var conn = DBConnections.MySqlConnectionAWS();
+            await conn.OpenAsync();
+
+            using var tx = await conn.BeginTransactionAsync();
+
+            try
+            {
+                using var orderCmd = new MySqlCommand(
+                    "SELECT Id FROM Orders WHERE Id = @oid FOR UPDATE",
+                    conn,
+                    tx);
+
+                orderCmd.Parameters.AddWithValue("@oid", orderId);
+
+                var orderExists = await orderCmd.ExecuteScalarAsync();
+
+                if (orderExists == null)
+                {
+                    await tx.RollbackAsync();
+                    return false;
+                }
+
+                var orderItems = new List<OrderItem>();
+
+                using (var itemsCmd = new MySqlCommand(
+                    "SELECT ProductId, ProductName, Quantity " +
+                    "FROM OrderItems WHERE OrderId = @oid FOR UPDATE",
+                    conn,
+                    tx))
+                {
+                    itemsCmd.Parameters.AddWithValue("@oid", orderId);
+
+                    using var reader = await itemsCmd.ExecuteReaderAsync();
+
+                    while (await reader.ReadAsync())
+                    {
+                        orderItems.Add(new OrderItem
+                        {
+                            ProductID = reader.IsDBNull(reader.GetOrdinal("ProductId"))
+                                ? 0
+                                : reader.GetInt32("ProductId"),
+                            ProductName = reader.GetString("ProductName"),
+                            Quantity = reader.GetInt32("Quantity")
+                        });
+                    }
+                }
+
+                foreach (var item in orderItems)
+                {
+                    if (item.ProductID <= 0)
+                        continue;
+
+                    using var stockCmd = new MySqlCommand(
+                        "UPDATE Products SET Stock = Stock + @qty WHERE Id = @pid",
+                        conn,
+                        tx);
+
+                    stockCmd.Parameters.AddWithValue("@qty", item.Quantity);
+                    stockCmd.Parameters.AddWithValue("@pid", item.ProductID);
+
+                    int affected = await stockCmd.ExecuteNonQueryAsync();
+
+                    if (affected != 1)
+                    {
+                        throw new InvalidOperationException(
+                            $"Could not restore inventory for {item.ProductName}.");
+                    }
+                }
+
+                using var deleteItemsCmd = new MySqlCommand(
+                    "DELETE FROM OrderItems WHERE OrderId = @oid",
+                    conn,
+                    tx);
+
+                deleteItemsCmd.Parameters.AddWithValue("@oid", orderId);
+                await deleteItemsCmd.ExecuteNonQueryAsync();
+
+                using var deleteOrderCmd = new MySqlCommand(
+                    "DELETE FROM Orders WHERE Id = @oid",
+                    conn,
+                    tx);
+
+                deleteOrderCmd.Parameters.AddWithValue("@oid", orderId);
+                await deleteOrderCmd.ExecuteNonQueryAsync();
+
+                await tx.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+        }
+
+        // ADMIN: Verify the currently logged-in user is an administrator.
+        private async Task EnsureAdminAsync()
+        {
+            var currentUser = await userService.GetCurrentUserAsync();
+
+            if (currentUser == null ||
+                !string.Equals(
+                    currentUser.Role,
+                    "Admin",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UnauthorizedAccessException(
+                    "Only administrators can manage customer orders.");
+            }
         }
     }
 }

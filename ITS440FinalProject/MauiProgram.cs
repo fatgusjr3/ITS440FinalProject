@@ -27,6 +27,7 @@ namespace ITS440FinalProject
             builder.Services.AddSingleton<ICartService, SqliteCartService>();
             builder.Services.AddSingleton<ShippingCalculatorService>();
             builder.Services.AddSingleton<IOrderService, MySqlOrderService>();
+            builder.Services.AddTransient<AdminOrdersPage>();
 
             string dbPath = Path.Combine(FileSystem.AppDataDirectory, "shopApp.db3");
             LocalDBRepo localDBRepo = new LocalDBRepo(dbPath);
