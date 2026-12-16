@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ITS440FinalProject.AdminCustomersPage"
+    Title="Customer Management"
+    BackgroundColor="#080808">
+
+    <Grid Padding="20" RowDefinitions="Auto,Auto,Auto,*">
+
+        <!-- Back Button -->
+        <Button
+            Grid.Row="0"
+            Text="← Back to Dashboard"
+            Clicked="OnBackClicked"
+            BackgroundColor="#252525"
+            TextColor="White"
+            HorizontalOptions="Start"
+            CornerRadius="8"
+            Padding="15,10"
+            Margin="0,0,0,20"/>
+
+        <!-- Page Title -->
+        <VerticalStackLayout Grid.Row="1" Spacing="5" Margin="0,0,0,20">
+            <Label
+                Text="Customer Management"
+                TextColor="White"
+                FontSize="26"
+                FontAttributes="Bold"/>
+
+            <Label
+                Text="View, search, and manage customer accounts."
+                TextColor="#AAAAAA"
+                FontSize="14"/>
+        </VerticalStackLayout>
+
+        <!-- Search -->
+        <SearchBar
+            Grid.Row="2"
+            x:Name="CustomerSearchBar"
+            Placeholder="Search customers..."
+            PlaceholderColor="#AAAAAA"
+            TextColor="White"
+            BackgroundColor="#151515"
+            TextChanged="OnSearchTextChanged"
+            Margin="0,0,0,15"/>
+
+        <!-- Customer List -->
+        <CollectionView
+            Grid.Row="3"
+            x:Name="CustomersCollectionView"
+            SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout
+                    Padding="20"
+                    Spacing="10"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+
+                    <Label
+                        Text="No customers found."
+                        TextColor="#AAAAAA"
+                        FontSize="17"
+                        HorizontalTextAlignment="Center"/>
+
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border
+                        BackgroundColor="#151515"
+                        Stroke="#333333"
+                        StrokeThickness="1"
+                        Padding="15"
+                        Margin="0,0,0,12">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12"/>
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+
+                            <VerticalStackLayout
+                                Grid.Column="0"
+                                Spacing="5"
+                                VerticalOptions="Center">
+
+                                <Label
+                                    Text="{Binding Name}"
+                                    TextColor="White"
+                                    FontSize="18"
+                                    FontAttributes="Bold"/>
+
+                                <Label
+                                    Text="{Binding Username, StringFormat='Username: {0}'}"
+                                    TextColor="#BBBBBB"
+                                    FontSize="14"/>
+
+                                <Label
+                                    Text="{Binding Email, StringFormat='Email: {0}'}"
+                                    TextColor="#888888"
+                                    FontSize="13"/>
+
+                                <Label
+                                    Text="{Binding ID, StringFormat='Customer ID: {0}'}"
+                                    TextColor="#777777"
+                                    FontSize="12"/>
+
+                            </VerticalStackLayout>
+
+                            <Button
+                                Grid.Column="1"
+                                Text="Delete"
+                                Clicked="OnDeleteCustomerClicked"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="#C62828"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                CornerRadius="8"
+                                Padding="12,8"
+                                VerticalOptions="Center"/>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

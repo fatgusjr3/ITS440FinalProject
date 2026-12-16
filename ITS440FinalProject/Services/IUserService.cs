@@ -1,4 +1,5 @@
-﻿using ITS440FinalProject.Models;
+﻿
+using ITS440FinalProject.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,5 +16,6 @@ namespace ITS440FinalProject.Services
         Task<User?> GetUserByIdAsync(int id);
         Task CreateUserAsync(User user, string password);
         Task<bool> UpdateUserAsync(User user, string? newPassword);
+        Task<bool> DeleteUserAsync(int id);
     }
 }

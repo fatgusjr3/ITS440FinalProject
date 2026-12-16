@@ -92,10 +92,7 @@ public partial class AdminDashboardPage : ContentPage
         object sender,
         EventArgs e)
     {
-        await DisplayAlertAsync(
-            "Coming Soon",
-            "Customer management will be added later.",
-            "OK");
+        await Navigation.PushAsync(new AdminCustomersPage(userService));
     }
 
 
