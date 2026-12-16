@@ -62,7 +62,7 @@ public partial class CartPage : ContentPage
         }
         catch (InvalidOperationException ex)
         {
-            await DisplayAlert("Quantity Limit", ex.Message, "OK");
+            await DisplayAlertAsync("Quantity Limit", ex.Message, "OK");
         }
     }
 
@@ -124,7 +124,7 @@ public partial class CartPage : ContentPage
 
         if (items.Count == 0)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Empty Cart",
                 "Please add products before checking out.",
                 "OK");

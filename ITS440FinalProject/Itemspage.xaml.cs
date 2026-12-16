@@ -105,14 +105,14 @@ public partial class ItemsPage : ContentPage
         {
             await cartService.AddToCartAsync(productId);
 
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Added to Cart",
                 "The product was added to your shopping cart.",
                 "OK");
         }
         catch (InvalidOperationException ex)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Unable to Add Item",
                 ex.Message,
                 "OK");
@@ -148,7 +148,7 @@ public partial class ItemsPage : ContentPage
         object sender,
         EventArgs e)
     {
-        bool confirm = await DisplayAlert(
+        bool confirm = await DisplayAlertAsync(
             "Logout",
             "Are you sure you want to log out?",
             "Yes",

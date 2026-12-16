@@ -70,7 +70,7 @@ public partial class AdminDashboardPage : ContentPage
         object sender,
         EventArgs e)
     {
-        await DisplayAlert(
+        await DisplayAlertAsync(
             "Coming Soon",
             "Order management will be added next.",
             "OK");
@@ -80,7 +80,7 @@ public partial class AdminDashboardPage : ContentPage
         object sender,
         EventArgs e)
     {
-        await DisplayAlert(
+        await DisplayAlertAsync(
             "Coming Soon",
             "Customer management will be added later.",
             "OK");
@@ -91,7 +91,7 @@ public partial class AdminDashboardPage : ContentPage
         object sender,
         EventArgs e)
     {
-        bool confirm = await DisplayAlert(
+        bool confirm = await DisplayAlertAsync(
             "Logout",
             "Are you sure you want to log out?",
             "Yes",

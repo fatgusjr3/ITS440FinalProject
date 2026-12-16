@@ -27,7 +27,7 @@ public partial class ItemDetailsPage : ContentPage
 
         if (product == null)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Error",
                 "Product could not be found.",
                 "OK");

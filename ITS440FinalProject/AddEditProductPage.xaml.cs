@@ -49,7 +49,7 @@ public partial class AddEditProductPage : ContentPage
 
         if (product == null)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Error",
                 "Product could not be found.",
                 "OK");
@@ -78,7 +78,7 @@ public partial class AddEditProductPage : ContentPage
         if (string.IsNullOrWhiteSpace(name) ||
             string.IsNullOrWhiteSpace(category))
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Missing Information",
                 "Please enter a product name and category.",
                 "OK");
@@ -92,7 +92,7 @@ public partial class AddEditProductPage : ContentPage
             CultureInfo.InvariantCulture,
             out decimal price) || price < 0)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Invalid Price",
                 "Please enter a valid price greater than or equal to zero.",
                 "OK");
@@ -102,7 +102,7 @@ public partial class AddEditProductPage : ContentPage
 
         if (!int.TryParse(StockEntry.Text, out int stock) || stock < 0)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Invalid Stock",
                 "Please enter a valid stock quantity greater than or equal to zero.",
                 "OK");
@@ -119,7 +119,7 @@ public partial class AddEditProductPage : ContentPage
 
             if (existingProduct == null)
             {
-                await DisplayAlert(
+                await DisplayAlertAsync(
                     "Error",
                     "This product no longer exists.",
                     "OK");
@@ -147,7 +147,7 @@ public partial class AddEditProductPage : ContentPage
 
             if (!updated)
             {
-                await DisplayAlert(
+                await DisplayAlertAsync(
                     "Error",
                     "The product could not be updated.",
                     "OK");
@@ -160,7 +160,7 @@ public partial class AddEditProductPage : ContentPage
             await productService.AddProductAsync(product);
         }
 
-        await DisplayAlert(
+        await DisplayAlertAsync(
             "Success",
             productId.HasValue
                 ? "Product updated successfully."
@@ -177,7 +177,7 @@ public partial class AddEditProductPage : ContentPage
         if (!productId.HasValue)
             return;
 
-        bool confirm = await DisplayAlert(
+        bool confirm = await DisplayAlertAsync(
             "Remove Product",
             "Are you sure you want to remove this item? This action cannot be undone.",
             "Yes, Remove",
@@ -190,7 +190,7 @@ public partial class AddEditProductPage : ContentPage
 
         if (!deleted)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Error",
                 "The product could not be removed.",
                 "OK");
@@ -198,7 +198,7 @@ public partial class AddEditProductPage : ContentPage
             return;
         }
 
-        await DisplayAlert(
+        await DisplayAlertAsync(
             "Removed",
             "The product was successfully removed.",
             "OK");
