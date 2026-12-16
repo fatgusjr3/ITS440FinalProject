@@ -207,7 +207,7 @@ namespace ITS440FinalProject.Services
             {
                 items.Add(new OrderItem
                 {
-                    ProductID = reader.GetInt32("ProductId"),
+                    ProductID = reader.IsDBNull(reader.GetOrdinal("ProductId")) ? 0 : reader.GetInt32("ProductId"),
                     ProductName = reader.GetString("ProductName"),
                     UnitPrice = reader.GetDecimal("UnitPrice"),
                     Quantity = reader.GetInt32("Quantity")
