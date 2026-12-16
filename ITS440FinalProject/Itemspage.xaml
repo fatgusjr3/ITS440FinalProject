@@ -16,7 +16,7 @@
               ColumnSpacing="8">
 
             <Label
-                Text="OUR STORES INVENTORY INVENTORY"
+                Text="OUR STORES INVENTORY"
                 FontSize="18"
                 FontAttributes="Bold"
                 TextColor="{StaticResource BrightRed}"

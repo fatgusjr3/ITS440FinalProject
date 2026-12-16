@@ -21,12 +21,12 @@ namespace ITS440FinalProject
                 });
 
             // Register application services
-            builder.Services.AddSingleton<IProductService, MockProductService>();
-            builder.Services.AddSingleton<IUserService, MockUserService>();
+            builder.Services.AddSingleton<IProductService, MySqlProductService>();
+            builder.Services.AddSingleton<IUserService, MySqlUserService>();
             builder.Services.AddTransient<MainPage>();
-            builder.Services.AddSingleton<ICartService, MockCartService>();
+            builder.Services.AddSingleton<ICartService, SqliteCartService>();
             builder.Services.AddSingleton<ShippingCalculatorService>();
-            builder.Services.AddSingleton<IOrderService, MockOrderService>();
+            builder.Services.AddSingleton<IOrderService, MySqlOrderService>();
 
             string dbPath = Path.Combine(FileSystem.AppDataDirectory, "shopApp.db3");
             LocalDBRepo localDBRepo = new LocalDBRepo(dbPath);

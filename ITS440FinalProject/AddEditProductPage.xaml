@@ -78,10 +78,10 @@
             </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="6">
-                <Label Text="Image File Name" TextColor="White" />
+                <Label Text="Image Web Address" TextColor="White" />
                 <Entry
                     x:Name="ImageEntry"
-                    Placeholder="example.jpg"
+                    Placeholder="https://example.com/image.jpg"
                     PlaceholderColor="#888888"
                     TextColor="White"
                     BackgroundColor="#202020" />
