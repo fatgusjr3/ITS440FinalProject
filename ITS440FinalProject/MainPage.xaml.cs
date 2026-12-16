@@ -21,9 +21,7 @@ namespace ITS440FinalProject
             this.productService = productService;
         }
 
-        private async void OnLoginClicked(
-            object sender,
-            EventArgs e)
+        private async void OnLoginClicked(object sender, EventArgs e)
         {
             string username = UsernameEntry.Text?.Trim() ?? "";
             string password = PasswordEntry.Text ?? "";
@@ -48,6 +46,12 @@ namespace ITS440FinalProject
                 await Navigation.PushAsync(
                     new ItemsPage(productService, userService, cartService));
             }
+        }
+
+        private async void OnCreateAccountClicked(object sender, EventArgs e)
+        {
+            await Navigation.PushAsync(new CreateUserPage(userService));
+
         }
     }
 }

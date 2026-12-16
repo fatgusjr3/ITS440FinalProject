@@ -215,5 +215,56 @@ namespace ITS440FinalProject.Services
             }
             return items;
         }
+
+
+        private static Order ReadOrder(MySqlDataReader reader) //Read an order from the database and return it as an Order object.
+        {
+            var address = new Address
+            {
+                Street = reader.GetString("StreetAddress"),
+                City = reader.GetString("City"),
+                State = reader.GetString("State"),
+                PostalCode = reader.GetString("PostalCode")
+            };
+
+            int customerNameOrdinal = reader.GetOrdinal("CustomerName");
+            int estimateOrdinal = reader.GetOrdinal("DeliveryEstimate");
+
+            return new Order
+            {
+                OrderID = reader.GetInt32("Id"),
+                CustomerID = reader.GetInt32("UserId"),
+                CustomerName = reader.IsDBNull(customerNameOrdinal) ? "" : reader.GetString(customerNameOrdinal),
+                OrderDate = reader.GetDateTime("OrderDate"),
+                Total = reader.GetDecimal("Total"),
+                Status = reader.GetString("Status"),
+                DeliveryAddress = address.ToString(),
+                DeliveryEstimate = reader.IsDBNull(estimateOrdinal) ? "" : reader.GetString(estimateOrdinal)
+            };
+        }
+
+        public async Task<List<Order>> GetAllOrdersAsync() //Uses ReadOrder to get all orders from the database, including customer names, and return them as a List<Order>
+        {
+            var orders = new List<Order>();
+
+            using var conn = DBConnections.MySqlConnectionAWS();
+            await conn.OpenAsync();
+            string AdminOrderSelect = "SELECT o.Id, o.UserId, u.Name AS CustomerName, o.OrderDate, o.Total, o.Status, " +
+            "o.StreetAddress, o.City, o.State, o.PostalCode, o.DeliveryEstimate " + "FROM Orders o LEFT JOIN Users u ON u.Id = o.UserId ";
+            using (var cmd = new MySqlCommand(AdminOrderSelect + "ORDER BY o.OrderDate DESC", conn))
+            using (var reader = await cmd.ExecuteReaderAsync())
+            {
+                while (await reader.ReadAsync())
+                {
+                    orders.Add(ReadOrder(reader));
+                }
+            } 
+
+            foreach (var order in orders)
+            {
+                order.Items = await LoadOrderItemsAsync(conn, order.OrderID);
+            }
+            return orders;
+        }
     }
 }
