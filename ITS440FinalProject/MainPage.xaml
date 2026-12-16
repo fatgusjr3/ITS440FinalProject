@@ -118,6 +118,17 @@
                         FontAttributes="Bold"
                         CornerRadius="8"
                         HeightRequest="52"/>
+
+                    <Button
+                        Text="CREATE ACCOUNT"
+                        Clicked="OnCreateAccountClicked"
+                        BackgroundColor="Transparent"
+                        BorderColor="{StaticResource PrimaryRed}"
+                        BorderWidth="1"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="8"
+                        HeightRequest="52"/>    
                 </VerticalStackLayout>
             </Grid>
         </ScrollView>
