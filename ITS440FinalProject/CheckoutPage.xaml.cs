@@ -11,6 +11,7 @@ public partial class CheckoutPage : ContentPage
     private readonly IOrderService orderService;
 
     private bool shippingCalculated;
+    private Address? deliveryAddress;
 
     public CheckoutPage(
     ICartService cartService,
@@ -43,7 +44,7 @@ public partial class CheckoutPage : ContentPage
 
         if (items.Count == 0)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Empty Cart",
                 "Your shopping cart is empty.",
                 "OK");
@@ -60,16 +61,20 @@ public partial class CheckoutPage : ContentPage
         ShippingResultCard.IsVisible = false;
         PlaceOrderButton.IsEnabled = false;
         shippingCalculated = false;
+        deliveryAddress = null;
 
-        string street = StreetEntry.Text?.Trim() ?? "";
-        string city = CityEntry.Text?.Trim() ?? "";
-        string state = StateEntry.Text?.Trim() ?? "";
-        string zip = ZipEntry.Text?.Trim() ?? "";
+        var address = new Address
+        {
+            Street = StreetEntry.Text?.Trim() ?? "",
+            City = CityEntry.Text?.Trim() ?? "",
+            State = StateEntry.Text?.Trim() ?? "",
+            PostalCode = ZipEntry.Text?.Trim() ?? ""
+        };
 
-        if (string.IsNullOrWhiteSpace(street) ||
-            string.IsNullOrWhiteSpace(city) ||
-            string.IsNullOrWhiteSpace(state) ||
-            string.IsNullOrWhiteSpace(zip))
+        if (string.IsNullOrWhiteSpace(address.Street) ||
+            string.IsNullOrWhiteSpace(address.City) ||
+            string.IsNullOrWhiteSpace(address.State) ||
+            string.IsNullOrWhiteSpace(address.PostalCode))
         {
             ErrorLabel.Text =
                 "Please complete all delivery address fields.";
@@ -79,7 +84,7 @@ public partial class CheckoutPage : ContentPage
         }
 
         string destination =
-            $"{street}, {city}, {state} {zip}";
+            $"{address.Street}, {address.City}, {address.State} {address.PostalCode}";
 
         try
         {
@@ -95,6 +100,7 @@ public partial class CheckoutPage : ContentPage
 
             shippingCalculated = true;
             PlaceOrderButton.IsEnabled = true;
+            PlaceOrderButton.BackgroundColor = Color.FromArgb("#C62828");
         }
         catch (ArgumentException ex)
         {
@@ -123,7 +129,7 @@ public partial class CheckoutPage : ContentPage
     {
         if (!shippingCalculated)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Shipping Required",
                 "Please calculate your delivery estimate first.",
                 "OK");
@@ -131,20 +137,23 @@ public partial class CheckoutPage : ContentPage
             return;
         }
 
-        string address =
-            $"{StreetEntry.Text.Trim()}, " +
-            $"{CityEntry.Text.Trim()}, " +
-            $"{StateEntry.Text.Trim()} {ZipEntry.Text.Trim()}";
+        deliveryAddress = new Address
+        {
+            Street = StreetEntry.Text?.Trim() ?? "",
+            City = CityEntry.Text?.Trim() ?? "",
+            State = StateEntry.Text?.Trim() ?? "",
+            PostalCode = ZipEntry.Text?.Trim() ?? ""
+        };
 
         PlaceOrderButton.IsEnabled = false;
 
         try
         {
             Order order = await orderService.PlaceOrderAsync(
-                address,
+                deliveryAddress,
                 DeliveryEstimateLabel.Text);
 
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Order Placed!",
                 $"Your order #{order.OrderID} has been placed successfully!\n\n" +
                 $"Total: {order.Total:C}\n" +
@@ -156,14 +165,14 @@ public partial class CheckoutPage : ContentPage
         }
         catch (InvalidOperationException ex)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Unable to Place Order",
                 ex.Message,
                 "OK");
         }
         catch (Exception)
         {
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "Order Error",
                 "Something went wrong placing your order. Please try again.",
                 "OK");

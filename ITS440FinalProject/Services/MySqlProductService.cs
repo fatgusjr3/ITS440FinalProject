@@ -57,7 +57,7 @@ namespace ITS440FinalProject.Services
             }
             catch
             {
-                //use cache
+                // If the cloud database is unreachable, we will just return the local database products
             }
             return await localDB.GetProductsAsync();
         }

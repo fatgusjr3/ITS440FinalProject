@@ -178,7 +178,7 @@
                         x:Name="PlaceOrderButton"
                         Text="PLACE ORDER"
                         Clicked="OnPlaceOrderClicked"
-                        BackgroundColor="#C62828"
+                        BackgroundColor="#444444"
                         TextColor="White"
                         FontAttributes="Bold"
                         HeightRequest="52"

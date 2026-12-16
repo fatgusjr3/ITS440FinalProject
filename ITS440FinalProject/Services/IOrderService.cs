@@ -8,7 +8,7 @@ namespace ITS440FinalProject.Services
     public interface IOrderService
     {
         Task<Order> PlaceOrderAsync(
-            string deliveryAddress,
+            Address deliveryAddress,
             string deliveryEstimate);
 
         Task<List<Order>> GetMyOrdersAsync();

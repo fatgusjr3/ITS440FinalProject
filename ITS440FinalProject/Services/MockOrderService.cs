@@ -25,7 +25,7 @@ namespace ITS440FinalProject.Services
         }
 
         public async Task<Order> PlaceOrderAsync(
-            string deliveryAddress,
+            Address deliveryAddress,
             string deliveryEstimate)
         {
             User? customer = await userService.GetCurrentUserAsync();
@@ -41,7 +41,10 @@ namespace ITS440FinalProject.Services
                 throw new InvalidOperationException(
                     "Your shopping cart is empty.");
 
-            if (string.IsNullOrWhiteSpace(deliveryAddress) ||
+            if (deliveryAddress == null || string.IsNullOrWhiteSpace(deliveryAddress.Street) ||
+                string.IsNullOrWhiteSpace(deliveryAddress.City) ||
+                string.IsNullOrWhiteSpace(deliveryAddress.State) ||
+                string.IsNullOrWhiteSpace(deliveryAddress.PostalCode) ||
                 string.IsNullOrWhiteSpace(deliveryEstimate))
                 throw new InvalidOperationException(
                     "Delivery information is incomplete.");
@@ -96,7 +99,7 @@ namespace ITS440FinalProject.Services
                 CustomerID = customer.ID,
                 CustomerName = customer.Name,
                 OrderDate = DateTime.Now,
-                DeliveryAddress = deliveryAddress,
+                DeliveryAddress = deliveryAddress.ToString(),
                 DeliveryEstimate = deliveryEstimate,
                 Total = orderItems.Sum(item => item.Subtotal),
                 Status = "Pending",
